@@ -1,0 +1,17 @@
+{
+  "name": "みずたまりの ひかり",
+  "short_name": "みずたまり",
+  "description": "A quiet Japanese picture book experience.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#efe4d0",
+  "theme_color": "#efe4d0",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>みずたまりの ひかり</title>
+    <meta name="description" content="みつばちがみずたまりの光に出会う、静かなオンライン絵本。" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #1a1a1a;
+        --paper: #f7f0df;
+        --ink: #31291f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--bg);
+        color: white;
+        font-family: YuMincho, "Yu Mincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", serif;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+      }
+
+      .top {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 10;
+        display: grid;
+        grid-template-columns: 48px 1fr 48px;
+        align-items: center;
+        height: 48px;
+        padding: 0 8px;
+        pointer-events: none;
+      }
+
+      .counter {
+        justify-self: center;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 14px;
+        letter-spacing: 0.08em;
+      }
+
+      button {
+        pointer-events: auto;
+        border: 0;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.78);
+        font-family: inherit;
+        cursor: pointer;
+      }
+
+      button:hover {
+        color: white;
+      }
+
+      button:disabled {
+        cursor: default;
+        opacity: 0.22;
+      }
+
+      .close {
+        width: 40px;
+        height: 40px;
+        font-size: 34px;
+        line-height: 1;
+      }
+
+      .sound {
+        justify-self: end;
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+      }
+
+      .viewer {
+        position: relative;
+        width: min(94vw, calc((100dvh - 104px) * 1.25), 1320px);
+        aspect-ratio: 5 / 4;
+        margin-top: 24px;
+        filter: drop-shadow(0 18px 42px rgba(0, 0, 0, 0.55));
+        transition: width 520ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 360ms ease;
+      }
+
+      .viewer.cover-mode {
+        width: min(86vw, calc((100dvh - 104px) * 0.625), 560px);
+        aspect-ratio: 5 / 8;
+      }
+
+      .page {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        background: var(--paper);
+      }
+
+      .page::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), transparent 18%, transparent 82%, rgba(0, 0, 0, 0.08));
+      }
+
+      .page::after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        left: 50%;
+        z-index: 2;
+        width: 2.4%;
+        transform: translateX(-50%);
+        pointer-events: none;
+        background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.16), transparent);
+        opacity: var(--fold, 1);
+      }
+
+      .cover-mode .page::after {
+        opacity: 0;
+      }
+
+      .art {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      .title {
+        position: absolute;
+        inset-inline: 0;
+        top: 12%;
+        z-index: 4;
+        text-align: center;
+        color: var(--ink);
+        text-shadow: 0 1px 10px rgba(255, 250, 230, 0.9);
+      }
+
+      .title h1,
+      .title p {
+        margin: 0;
+        font-weight: 400;
+        letter-spacing: 0.18em;
+      }
+
+      .title h1 {
+        font-size: clamp(2.4rem, 7vw, 4.9rem);
+      }
+
+      .title p {
+        margin-top: 0.2em;
+        font-size: clamp(2.8rem, 8vw, 5.6rem);
+        letter-spacing: 0.2em;
+      }
+
+      .text {
+        position: absolute;
+        right: 5%;
+        bottom: 5.5%;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 18%;
+        width: 39%;
+        padding: 2.5% 5%;
+        background: rgba(247, 240, 223, 0.88);
+        color: var(--ink);
+        text-align: center;
+        white-space: pre-line;
+        font-size: clamp(0.88rem, 2vw, 1.55rem);
+        line-height: 1.9;
+        letter-spacing: 0.08em;
+        box-shadow: 0 10px 28px rgba(45, 35, 24, 0.12);
+      }
+
+      .text.final {
+        left: 5%;
+        right: auto;
+        bottom: 6%;
+        min-height: 30%;
+        width: 36%;
+        font-size: clamp(0.74rem, 1.35vw, 1.12rem);
+        line-height: 1.8;
+      }
+
+      .nav {
+        position: fixed;
+        top: 50%;
+        z-index: 10;
+        width: 48px;
+        height: 64px;
+        transform: translateY(-50%);
+        font-size: 56px;
+        font-weight: 300;
+        line-height: 1;
+      }
+
+      .prev {
+        left: 4px;
+      }
+
+      .next {
+        right: 4px;
+      }
+
+      .fade {
+        opacity: 0;
+      }
+
+      @media (max-width: 760px) {
+        .text,
+        .text.final {
+          inset-inline: 6%;
+          bottom: 5%;
+          width: auto;
+          min-height: 20%;
+          font-size: clamp(0.78rem, 3vw, 1.05rem);
+          line-height: 1.75;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top" aria-hidden="false">
+      <button class="close" type="button" aria-label="表紙へ戻る">×</button>
+      <div class="counter">1 / 17</div>
+      <button class="sound" type="button" aria-label="音をつける">♪</button>
+    </div>
+
+    <button class="nav prev" type="button" aria-label="前のページ" disabled>‹</button>
+    <main class="viewer cover-mode" aria-live="polite">
+      <article class="page">
+        <img class="art" src="book/story-01.jpg" alt="花畑を飛ぶ小さなみつばち" />
+        <div class="title">
+          <h1>みずたまりの</h1>
+          <p>ひかり</p>
+        </div>
+      </article>
+    </main>
+    <button class="nav next" type="button" aria-label="次のページ">›</button>
+
+    <script>
+      const cover = {
+        image: "book/story-01.jpg",
+        alt: "花畑を飛ぶ小さなみつばち"
+      };
+
+      const pages = [
+        { image: "book/story-01.jpg", alt: "赤、黄色、紫の花が咲く花畑を小さなみつばちが飛んでいる", text: "ある あつい なつのひ。\n\nみつばちは\nはなから はなへと\nとびまわっていました。" },
+        { image: "book/story-02.jpg", alt: "黄色い花の上でみつばちが働いている", text: "はなから はなへ。\n\nいのちから いのちへ。\n\nそれが\nみつばちの しごとでした。" },
+        { image: "book/story-03.jpg", alt: "花や空の下で、みつばちが少し疲れたようにしている", text: "でも\n\nそのひは\nいつもより\nすこしだけ\nあつかったのです。" },
+        { image: "book/story-04.jpg", alt: "石に囲まれた湖のように広いみずたまりを、みつばちが見つめている", text: "「ちょっとだけ\nやすもうかな」\n\nみつばちは\nみずたまりを\nみつけました。" },
+        { image: "book/story-05.jpg", alt: "みずたまりの中央で光がゆらゆらと揺れている", text: "すると\n\nみずのなかに\nゆらゆらと\nゆれる ひかり。" },
+        { image: "book/story-06.jpg", alt: "みつばちが大きな余白の中で水面の光を見つめている", text: "きれいだな。\n\nなんだか\nたのしそうだな。" },
+        { image: "book/story-07.jpg", alt: "みつばちが足先だけを水面に近づけ、遠くの光を見ている", text: "「ぼくも\nあそこへ\nいってみたいな」" },
+        { image: "book/story-08.jpg", alt: "みつばちが水に落ち、小さなしぶきが上がった瞬間", text: "ぽとん。" },
+        { image: "book/story-09.jpg", alt: "みつばちが水の中で光へ向かって必死にもがいている", text: "ばしゃっ。\n\nばしゃっ。\n\nばしゃっ。\n\nひかりは\nすぐそこなのに。" },
+        { image: "book/story-10.jpg", alt: "大きなやさしい手がみつばちをすくいあげている", text: "そのときでした。\n\nおおきな てが\nみつばちを\nすくいあげました。" },
+        { image: "book/story-11.jpg", alt: "石の上で休むみつばちが、遠くのみずたまりの光を見ている", text: "たすかった。\n\nそう おもいました。\n\nでも――" },
+        { image: "book/story-12.jpg", alt: "みずたまりの水面に風が吹き、光が揺れている", text: "かぜが ふくと\n\nみずも\nひかりも\nゆれました。" },
+        { image: "book/story-13.jpg", alt: "湖のようなみずたまりの光に、みつばちが引き寄せられている", text: "あの ひかり。\n\nどうしても\nきになりました。" },
+        { image: "book/story-14.jpg", alt: "みつばちがふたたび水に落ち、静かな絶望の中にいる", text: "ぽとん。\n\nまた\nみずのなか。" },
+        { image: "book/story-15.jpg", alt: "ちいさなありがおおきなみつばちを運んでいる", text: "ちいさな ありが\n\nみつばちを\nはこんでいました。" },
+        { image: "book/story-16.jpg", alt: "青空と正午の太陽、下に小さなみずたまりだけがある", final: true, text: "みずのなかで\nゆれていた ひかり。\n\nそのひかりは\nみずのなかには\nありませんでした。\n\nただ\nおひさまは\nあの日も\nいまも\nかわらず\nそこにあります。" }
+      ];
+
+      const viewer = document.querySelector(".viewer");
+      const counter = document.querySelector(".counter");
+      const prevButton = document.querySelector(".prev");
+      const nextButton = document.querySelector(".next");
+      const closeButton = document.querySelector(".close");
+      const soundButton = document.querySelector(".sound");
+      let started = false;
+      let index = 0;
+      let startX = 0;
+      let muted = true;
+      let audioContext;
+      let wind;
+      let toneTimer;
+
+      function render() {
+        const pageNumber = started ? index + 2 : 1;
+        counter.textContent = `${pageNumber} / ${pages.length + 1}`;
+        prevButton.disabled = !started;
+        nextButton.disabled = started && index === pages.length - 1;
+        viewer.classList.toggle("cover-mode", !started);
+        viewer.classList.add("fade");
+
+        window.setTimeout(() => {
+          if (!started) {
+            viewer.innerHTML = `
+              <article class="page">
+                <img class="art" src="${cover.image}" alt="${cover.alt}" />
+                <div class="title"><h1>みずたまりの</h1><p>ひかり</p></div>
+              </article>
+            `;
+          } else {
+            const page = pages[index];
+            viewer.innerHTML = `
+              <article class="page">
+                <img class="art" src="${page.image}" alt="${page.alt}" />
+                <div class="text ${page.final ? "final" : ""}">${page.text}</div>
+              </article>
+            `;
+          }
+          viewer.classList.remove("fade");
+          preload();
+        }, 180);
+      }
+
+      function preload() {
+        const next = started ? pages[index + 1] : pages[0];
+        if (!next) return;
+        const image = new Image();
+        image.src = next.image;
+      }
+
+      function next() {
+        if (!started) {
+          started = true;
+          index = 0;
+        } else {
+          index = Math.min(index + 1, pages.length - 1);
+        }
+        render();
+      }
+
+      function prev() {
+        if (!started) return;
+        if (index === 0) {
+          started = false;
+        } else {
+          index = Math.max(index - 1, 0);
+        }
+        render();
+      }
+
+      function reset() {
+        started = false;
+        index = 0;
+        render();
+      }
+
+      function toggleSound() {
+        muted = !muted;
+        soundButton.textContent = muted ? "♪" : "音";
+        soundButton.setAttribute("aria-label", muted ? "音をつける" : "音を消す");
+        if (muted) {
+          if (wind) wind.gain.setTargetAtTime(0, audioContext.currentTime, 0.08);
+          if (toneTimer) window.clearInterval(toneTimer);
+          toneTimer = null;
+          return;
+        }
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioContext = audioContext || new AudioCtx();
+        audioContext.resume();
+        const oscillator = audioContext.createOscillator();
+        const filter = audioContext.createBiquadFilter();
+        wind = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = 94;
+        filter.type = "lowpass";
+        filter.frequency.value = 380;
+        wind.gain.value = 0.012;
+        oscillator.connect(filter);
+        filter.connect(wind);
+        wind.connect(audioContext.destination);
+        oscillator.start();
+
+        const playTone = () => {
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          const notes = [261.63, 329.63, 392, 523.25];
+          osc.type = "sine";
+          osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+          gain.gain.setValueAtTime(0, audioContext.currentTime);
+          gain.gain.linearRampToValueAtTime(0.025, audioContext.currentTime + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 2.8);
+          osc.connect(gain);
+          gain.connect(audioContext.destination);
+          osc.start();
+          osc.stop(audioContext.currentTime + 3);
+        };
+        playTone();
+        toneTimer = window.setInterval(playTone, 9000);
+      }
+
+      nextButton.addEventListener("click", next);
+      prevButton.addEventListener("click", prev);
+      closeButton.addEventListener("click", reset);
+      soundButton.addEventListener("click", toggleSound);
+      viewer.addEventListener("click", () => {
+        if (!started) next();
+      });
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "Enter") {
+          event.preventDefault();
+          next();
+        }
+        if (event.key === "ArrowLeft" || event.key === "Backspace") {
+          event.preventDefault();
+          prev();
+        }
+      });
+      window.addEventListener("pointerdown", (event) => {
+        startX = event.clientX;
+      });
+      window.addEventListener("pointerup", (event) => {
+        const delta = event.clientX - startX;
+        if (delta < -48) next();
+        if (delta > 48) prev();
+      });
+
+      preload();
+    </script>
+  </body>
+</html>
