@@ -5,12 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>みずたまりの ひかり</title>
     <meta name="description" content="みつばちがみずたまりの光に出会う、静かなオンライン絵本。" />
+    <meta property="og:title" content="みずたまりの ひかり" />
+    <meta property="og:description" content="みつばちがみずたまりの光に出会う、静かなオンライン絵本。" />
+    <meta property="og:image" content="book/story-01.jpg" />
+    <meta name="theme-color" content="#0d0d0d" />
     <style>
       :root {
         color-scheme: dark;
-        --bg: #1a1a1a;
+        --bg: #0d0d0d;
         --paper: #f7f0df;
         --ink: #31291f;
+        --chrome-ease: 0.38s ease;
       }
 
       * {
@@ -22,9 +27,13 @@
         height: 100%;
         margin: 0;
         overflow: hidden;
+        overscroll-behavior: none;
         background: var(--bg);
         color: white;
         font-family: YuMincho, "Yu Mincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", serif;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
       }
 
       body {
@@ -32,68 +41,206 @@
         place-items: center;
       }
 
+      .bg {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(ellipse at center, #1f1f1f 0%, #0a0a0a 72%);
+        pointer-events: none;
+      }
+
+      .dim {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        background: #000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.5s ease;
+      }
+
+      .top,
+      .bottom,
+      .side-nav {
+        transition: opacity var(--chrome-ease), transform var(--chrome-ease);
+      }
+
+      body.chrome-hidden .top {
+        opacity: 0;
+        transform: translateY(-12px);
+        pointer-events: none;
+      }
+
+      body.chrome-hidden .bottom {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      body.chrome-hidden .side-nav {
+        opacity: 0;
+        pointer-events: none;
+      }
+
       .top {
         position: fixed;
         inset: 0 0 auto;
-        z-index: 10;
+        z-index: 30;
         display: grid;
         grid-template-columns: 48px 1fr 48px;
         align-items: center;
+        height: calc(48px + env(safe-area-inset-top, 0px));
+        padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
+      }
+
+      .top::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        top: 100%;
         height: 48px;
-        padding: 0 8px;
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.42), transparent);
         pointer-events: none;
       }
 
       .counter {
         justify-self: center;
-        color: rgba(255, 255, 255, 0.82);
+        color: rgba(255, 255, 255, 0.88);
         font-size: 14px;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.12em;
       }
 
-      button {
+      .icon-btn {
         pointer-events: auto;
         border: 0;
-        background: transparent;
-        color: rgba(255, 255, 255, 0.78);
+        background: rgba(0, 0, 0, 0.35);
+        color: rgba(255, 255, 255, 0.9);
         font-family: inherit;
         cursor: pointer;
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
       }
 
-      button:hover {
-        color: white;
+      .icon-btn:hover {
+        background: rgba(0, 0, 0, 0.55);
       }
 
-      button:disabled {
+      .icon-btn:disabled {
         cursor: default;
         opacity: 0.22;
       }
 
       .close {
-        width: 40px;
-        height: 40px;
-        font-size: 34px;
+        font-size: 28px;
         line-height: 1;
       }
 
-      .sound {
-        justify-self: end;
-        width: 40px;
-        height: 40px;
+      .settings-btn {
+        font-size: 18px;
+      }
+
+      .settings {
+        position: fixed;
+        top: calc(env(safe-area-inset-top, 0px) + 52px);
+        right: max(12px, env(safe-area-inset-right));
+        z-index: 40;
+        width: min(88vw, 280px);
+        padding: 16px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(28, 28, 28, 0.93);
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: none;
+      }
+
+      .settings.open {
+        display: block;
+      }
+
+      .settings h2 {
+        margin: 0 0 12px;
+        font-size: 12px;
+        font-weight: 400;
+        letter-spacing: 0.14em;
+        color: rgba(255, 255, 255, 0.55);
+      }
+
+      .settings label {
+        display: block;
+        margin-bottom: 16px;
         font-size: 14px;
+        color: rgba(255, 255, 255, 0.82);
+      }
+
+      .settings .row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+
+      .settings .hint {
+        margin: 12px 0 0;
+        font-size: 11px;
+        line-height: 1.6;
+        color: rgba(255, 255, 255, 0.38);
+      }
+
+      .settings .toggle {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.88);
+        font-family: inherit;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .settings .toggle:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      input[type="range"] {
+        width: 100%;
+        appearance: none;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        outline: none;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      }
+
+      .viewer-wrap {
+        position: relative;
+        z-index: 10;
+        perspective: 1800px;
       }
 
       .viewer {
         position: relative;
-        width: min(94vw, calc((100dvh - 104px) * 1.25), 1320px);
+        width: min(100vw, calc((100dvh - 88px) * 1.25), 1320px);
         aspect-ratio: 5 / 4;
-        margin-top: 24px;
-        filter: drop-shadow(0 18px 42px rgba(0, 0, 0, 0.55));
-        transition: width 520ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 360ms ease;
+        filter: drop-shadow(0 24px 56px rgba(0, 0, 0, 0.62));
+        transition: width 520ms cubic-bezier(0.2, 0.7, 0.2, 1);
       }
 
       .viewer.cover-mode {
-        width: min(86vw, calc((100dvh - 104px) * 0.625), 560px);
+        width: min(92vw, calc((100dvh - 120px) * 0.625), 560px);
         aspect-ratio: 5 / 8;
       }
 
@@ -102,6 +249,37 @@
         inset: 0;
         overflow: hidden;
         background: var(--paper);
+        transform-style: preserve-3d;
+      }
+
+      .page.turn-next {
+        animation: turnNext 0.58s cubic-bezier(0.22, 0.72, 0.18, 1);
+      }
+
+      .page.turn-prev {
+        animation: turnPrev 0.58s cubic-bezier(0.22, 0.72, 0.18, 1);
+      }
+
+      @keyframes turnNext {
+        from {
+          opacity: 0.45;
+          transform: rotateY(-14deg) translateX(72px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: rotateY(0) translateX(0) scale(1);
+        }
+      }
+
+      @keyframes turnPrev {
+        from {
+          opacity: 0.45;
+          transform: rotateY(14deg) translateX(-72px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: rotateY(0) translateX(0) scale(1);
+        }
       }
 
       .page::before {
@@ -166,6 +344,29 @@
         letter-spacing: 0.2em;
       }
 
+      .start-btn {
+        position: absolute;
+        left: 50%;
+        bottom: 11%;
+        z-index: 20;
+        transform: translateX(-50%);
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 40px;
+        background: #fff;
+        color: #1a1a1a;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        cursor: pointer;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      }
+
+      .start-btn:active {
+        transform: translateX(-50%) scale(0.97);
+      }
+
       .text {
         position: absolute;
         right: 5%;
@@ -197,28 +398,112 @@
         line-height: 1.8;
       }
 
-      .nav {
+      .tap-zones {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: none;
+      }
+
+      body.reading .tap-zones {
+        display: flex;
+      }
+
+      .tap-zones button {
+        border: 0;
+        background: transparent;
+        padding: 0;
+      }
+
+      .tap-prev {
+        width: 30%;
+        cursor: w-resize;
+      }
+
+      .tap-center {
+        flex: 1;
+      }
+
+      .tap-next {
+        width: 30%;
+        cursor: e-resize;
+      }
+
+      .side-nav {
         position: fixed;
         top: 50%;
-        z-index: 10;
+        z-index: 20;
         width: 48px;
         height: 64px;
         transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.72);
+        font-family: inherit;
         font-size: 56px;
         font-weight: 300;
         line-height: 1;
+        cursor: pointer;
+      }
+
+      .side-nav:hover {
+        color: #fff;
+      }
+
+      .side-nav:disabled {
+        cursor: default;
+        opacity: 0;
       }
 
       .prev {
-        left: 4px;
+        left: max(4px, env(safe-area-inset-left));
       }
 
       .next {
-        right: 4px;
+        right: max(4px, env(safe-area-inset-right));
       }
 
-      .fade {
-        opacity: 0;
+      .bottom {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 30;
+        padding: 16px max(16px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-right));
+        pointer-events: none;
+      }
+
+      .bottom::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        bottom: 100%;
+        height: 56px;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.42), transparent);
+        pointer-events: none;
+      }
+
+      .progress-track {
+        max-width: 520px;
+        margin: 0 auto;
+        height: 3px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.78);
+        width: 0;
+        transition: width 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+
+      .progress-label {
+        margin: 8px 0 0;
+        text-align: center;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        color: rgba(255, 255, 255, 0.42);
       }
 
       @media (max-width: 760px) {
@@ -232,26 +517,69 @@
           line-height: 1.75;
         }
       }
+
+      @media (prefers-reduced-motion: reduce) {
+        .page.turn-next,
+        .page.turn-prev {
+          animation: none;
+        }
+
+        .top,
+        .bottom,
+        .side-nav,
+        .progress-fill {
+          transition: none !important;
+        }
+      }
     </style>
   </head>
   <body>
-    <div class="top" aria-hidden="false">
-      <button class="close" type="button" aria-label="表紙へ戻る">×</button>
-      <div class="counter">1 / 17</div>
-      <button class="sound" type="button" aria-label="音をつける">♪</button>
-    </div>
+    <div class="bg" aria-hidden="true"></div>
+    <div class="dim" aria-hidden="true"></div>
 
-    <button class="nav prev" type="button" aria-label="前のページ" disabled>‹</button>
-    <main class="viewer cover-mode" aria-live="polite">
-      <article class="page">
-        <img class="art" src="book/story-01.jpg" alt="花畑を飛ぶ小さなみつばち" />
-        <div class="title">
-          <h1>みずたまりの</h1>
-          <p>ひかり</p>
+    <header class="top">
+      <button class="icon-btn close" type="button" aria-label="表紙へ戻る">×</button>
+      <div class="counter">表紙</div>
+      <button class="icon-btn settings-btn" type="button" aria-label="表示設定" aria-expanded="false">⚙</button>
+    </header>
+
+    <aside class="settings" aria-label="表示設定">
+      <h2>表示設定</h2>
+      <label>
+        <span class="row"><span>明るさ</span><span class="brightness-value">100%</span></span>
+        <input class="brightness" type="range" min="55" max="100" value="100" />
+      </label>
+      <button class="toggle sound-toggle" type="button">
+        <span>BGM</span>
+        <span class="sound-state">オフ</span>
+      </button>
+      <p class="hint">画面左右タップでページ送り。中央タップでメニュー表示。</p>
+    </aside>
+
+    <button class="side-nav prev" type="button" aria-label="前のページ" disabled>‹</button>
+    <div class="viewer-wrap">
+      <main class="viewer cover-mode" aria-live="polite">
+        <article class="page">
+          <img class="art" src="book/story-01.jpg" alt="花畑を飛ぶ小さなみつばち" />
+          <div class="title">
+            <h1>みずたまりの</h1>
+            <p>ひかり</p>
+          </div>
+          <button class="start-btn" type="button">読みはじめる</button>
+        </article>
+        <div class="tap-zones" aria-hidden="true">
+          <button class="tap-prev" type="button" aria-label="前のページ"></button>
+          <button class="tap-center" type="button" aria-label="メニューを表示"></button>
+          <button class="tap-next" type="button" aria-label="次のページ"></button>
         </div>
-      </article>
-    </main>
-    <button class="nav next" type="button" aria-label="次のページ">›</button>
+      </main>
+    </div>
+    <button class="side-nav next" type="button" aria-label="次のページ">›</button>
+
+    <footer class="bottom">
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <p class="progress-label"></p>
+    </footer>
 
     <script>
       const cover = {
@@ -283,43 +611,179 @@
       const prevButton = document.querySelector(".prev");
       const nextButton = document.querySelector(".next");
       const closeButton = document.querySelector(".close");
-      const soundButton = document.querySelector(".sound");
+      const settingsButton = document.querySelector(".settings-btn");
+      const settingsPanel = document.querySelector(".settings");
+      const brightnessInput = document.querySelector(".brightness");
+      const brightnessValue = document.querySelector(".brightness-value");
+      const soundToggle = document.querySelector(".sound-toggle");
+      const soundState = document.querySelector(".sound-state");
+      const dimLayer = document.querySelector(".dim");
+      const progressFill = document.querySelector(".progress-fill");
+      const progressLabel = document.querySelector(".progress-label");
+      const startButton = document.querySelector(".start-btn");
+      const tapPrev = document.querySelector(".tap-prev");
+      const tapCenter = document.querySelector(".tap-center");
+      const tapNext = document.querySelector(".tap-next");
+
       let started = false;
       let index = 0;
+      let turnDirection = 1;
       let startX = 0;
       let muted = true;
+      let chromeVisible = true;
+      let chromeTimer = null;
+      let brightness = 100;
       let audioContext;
       let wind;
       let toneTimer;
+      let pageAudioContext;
+
+      function pageNumber() {
+        return started ? index + 2 : 1;
+      }
+
+      function pageTotal() {
+        return pages.length + 1;
+      }
+
+      function progress() {
+        return (pageNumber() / pageTotal()) * 100;
+      }
+
+      function updateDim() {
+        dimLayer.style.opacity = String(((100 - brightness) / 100) * 0.55);
+        brightnessValue.textContent = `${brightness}%`;
+      }
+
+      function updateProgress() {
+        const value = progress();
+        progressFill.style.width = `${value}%`;
+        progressLabel.textContent = started ? `${Math.round(value)}% 読了` : "";
+      }
+
+      function clearChromeTimer() {
+        if (chromeTimer) {
+          window.clearTimeout(chromeTimer);
+          chromeTimer = null;
+        }
+      }
+
+      function scheduleChromeHide() {
+        clearChromeTimer();
+        if (!started) {
+          document.body.classList.remove("chrome-hidden");
+          chromeVisible = true;
+          return;
+        }
+        chromeTimer = window.setTimeout(() => {
+          chromeVisible = false;
+          document.body.classList.add("chrome-hidden");
+        }, 2800);
+      }
+
+      function revealChrome() {
+        chromeVisible = true;
+        document.body.classList.remove("chrome-hidden");
+        scheduleChromeHide();
+      }
+
+      function toggleChrome() {
+        if (!started) return;
+        chromeVisible = !chromeVisible;
+        document.body.classList.toggle("chrome-hidden", !chromeVisible);
+        if (chromeVisible) scheduleChromeHide();
+        else clearChromeTimer();
+      }
+
+      function playPageTurn() {
+        if (muted) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = pageAudioContext || new AudioCtx();
+        pageAudioContext = ctx;
+        ctx.resume();
+        const now = ctx.currentTime;
+        const bufferSize = Math.floor(ctx.sampleRate * 0.09);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i += 1) {
+          const envelope = Math.pow(1 - i / bufferSize, 1.8);
+          data[i] = (Math.random() * 2 - 1) * envelope;
+        }
+        const source = ctx.createBufferSource();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        source.buffer = buffer;
+        filter.type = "bandpass";
+        filter.frequency.value = 920;
+        filter.Q.value = 0.7;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        source.start(now);
+        source.stop(now + 0.12);
+      }
 
       function render() {
-        const pageNumber = started ? index + 2 : 1;
-        counter.textContent = `${pageNumber} / ${pages.length + 1}`;
+        const number = pageNumber();
+        counter.innerHTML = started
+          ? `${number} <span style="color:rgba(255,255,255,0.45)">/</span> ${pageTotal()}`
+          : "表紙";
         prevButton.disabled = !started;
         nextButton.disabled = started && index === pages.length - 1;
+        document.body.classList.toggle("reading", started);
         viewer.classList.toggle("cover-mode", !started);
-        viewer.classList.add("fade");
+        updateProgress();
 
-        window.setTimeout(() => {
-          if (!started) {
-            viewer.innerHTML = `
-              <article class="page">
-                <img class="art" src="${cover.image}" alt="${cover.alt}" />
-                <div class="title"><h1>みずたまりの</h1><p>ひかり</p></div>
-              </article>
-            `;
-          } else {
-            const page = pages[index];
-            viewer.innerHTML = `
-              <article class="page">
-                <img class="art" src="${page.image}" alt="${page.alt}" />
-                <div class="text ${page.final ? "final" : ""}">${page.text}</div>
-              </article>
-            `;
-          }
-          viewer.classList.remove("fade");
-          preload();
-        }, 180);
+        if (!started) {
+          viewer.innerHTML = `
+            <article class="page">
+              <img class="art" src="${cover.image}" alt="${cover.alt}" />
+              <div class="title"><h1>みずたまりの</h1><p>ひかり</p></div>
+              <button class="start-btn" type="button">読みはじめる</button>
+            </article>
+            <div class="tap-zones" aria-hidden="true">
+              <button class="tap-prev" type="button" aria-label="前のページ"></button>
+              <button class="tap-center" type="button" aria-label="メニューを表示"></button>
+              <button class="tap-next" type="button" aria-label="次のページ"></button>
+            </div>
+          `;
+          bindInteractive();
+        } else {
+          const page = pages[index];
+          const turnClass = turnDirection === 1 ? "turn-next" : "turn-prev";
+          viewer.innerHTML = `
+            <article class="page ${turnClass}">
+              <img class="art" src="${page.image}" alt="${page.alt}" />
+              <div class="text ${page.final ? "final" : ""}">${page.text}</div>
+            </article>
+            <div class="tap-zones" aria-hidden="true">
+              <button class="tap-prev" type="button" aria-label="前のページ"></button>
+              <button class="tap-center" type="button" aria-label="メニューを表示"></button>
+              <button class="tap-next" type="button" aria-label="次のページ"></button>
+            </div>
+          `;
+          bindInteractive();
+        }
+
+        preload();
+        revealChrome();
+      }
+
+      function bindInteractive() {
+        const start = viewer.querySelector(".start-btn");
+        const prev = viewer.querySelector(".tap-prev");
+        const center = viewer.querySelector(".tap-center");
+        const next = viewer.querySelector(".tap-next");
+        if (start) start.addEventListener("click", (event) => {
+          event.stopPropagation();
+          nextPage();
+        });
+        if (prev) prev.addEventListener("click", prevPage);
+        if (center) center.addEventListener("click", toggleChrome);
+        if (next) next.addEventListener("click", nextPage);
       }
 
       function preload() {
@@ -329,36 +793,51 @@
         image.src = next.image;
       }
 
-      function next() {
+      function nextPage() {
         if (!started) {
+          turnDirection = 1;
           started = true;
           index = 0;
-        } else {
-          index = Math.min(index + 1, pages.length - 1);
+          playPageTurn();
+          render();
+          return;
         }
+        if (index >= pages.length - 1) return;
+        turnDirection = 1;
+        index = Math.min(index + 1, pages.length - 1);
+        playPageTurn();
         render();
       }
 
-      function prev() {
+      function prevPage() {
         if (!started) return;
+        turnDirection = -1;
         if (index === 0) {
           started = false;
         } else {
           index = Math.max(index - 1, 0);
         }
+        playPageTurn();
         render();
       }
 
       function reset() {
         started = false;
         index = 0;
+        settingsPanel.classList.remove("open");
+        settingsButton.setAttribute("aria-expanded", "false");
         render();
+      }
+
+      function toggleSettings() {
+        const open = settingsPanel.classList.toggle("open");
+        settingsButton.setAttribute("aria-expanded", open ? "true" : "false");
+        revealChrome();
       }
 
       function toggleSound() {
         muted = !muted;
-        soundButton.textContent = muted ? "♪" : "音";
-        soundButton.setAttribute("aria-label", muted ? "音をつける" : "音を消す");
+        soundState.textContent = muted ? "オフ" : "オン";
         if (muted) {
           if (wind) wind.gain.setTargetAtTime(0, audioContext.currentTime, 0.08);
           if (toneTimer) window.clearInterval(toneTimer);
@@ -400,32 +879,53 @@
         toneTimer = window.setInterval(playTone, 9000);
       }
 
-      nextButton.addEventListener("click", next);
-      prevButton.addEventListener("click", prev);
+      prevButton.addEventListener("click", prevPage);
+      nextButton.addEventListener("click", nextPage);
       closeButton.addEventListener("click", reset);
-      soundButton.addEventListener("click", toggleSound);
-      viewer.addEventListener("click", () => {
-        if (!started) next();
+      settingsButton.addEventListener("click", toggleSettings);
+      soundToggle.addEventListener("click", toggleSound);
+      brightnessInput.addEventListener("input", (event) => {
+        brightness = Number(event.target.value);
+        updateDim();
+        revealChrome();
       });
+
       window.addEventListener("keydown", (event) => {
         if (event.key === "ArrowRight" || event.key === " " || event.key === "Enter") {
           event.preventDefault();
-          next();
+          nextPage();
         }
         if (event.key === "ArrowLeft" || event.key === "Backspace") {
           event.preventDefault();
-          prev();
+          prevPage();
+        }
+        if (event.key === "Escape") {
+          settingsPanel.classList.remove("open");
+          settingsButton.setAttribute("aria-expanded", "false");
         }
       });
+
       window.addEventListener("pointerdown", (event) => {
         startX = event.clientX;
       });
+
       window.addEventListener("pointerup", (event) => {
         const delta = event.clientX - startX;
-        if (delta < -48) next();
-        if (delta > 48) prev();
+        if (Math.abs(delta) < 48) return;
+        if (delta < 0) nextPage();
+        if (delta > 0) prevPage();
       });
 
+      document.addEventListener("click", (event) => {
+        if (!settingsPanel.classList.contains("open")) return;
+        if (settingsPanel.contains(event.target) || settingsButton.contains(event.target)) return;
+        settingsPanel.classList.remove("open");
+        settingsButton.setAttribute("aria-expanded", "false");
+      });
+
+      bindInteractive();
+      updateDim();
+      updateProgress();
       preload();
     </script>
   </body>
